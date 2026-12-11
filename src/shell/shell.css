@@ -1,0 +1,705 @@
+/* App shell layout: title bar, workspace, status bar. */
+
+.app {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+}
+
+/* ---- Shared chrome controls ------------------------------------------ */
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--chrome-button);
+  height: var(--chrome-button);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.icon-button:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.icon-button:active {
+  background: var(--color-pressed);
+}
+
+/* ---- Title bar --------------------------------------------------------- */
+
+.titlebar {
+  display: flex;
+  align-items: center;
+  height: var(--titlebar-height);
+  padding: 0 10px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-chrome);
+  box-sizing: content-box;
+}
+
+/* macOS: the window's traffic lights sit over the left of the title bar. */
+:root[data-window-controls='mac-overlay'] .titlebar {
+  padding-left: 80px;
+}
+
+/* Windows: the window has no frame; its buttons end the title bar, full height. */
+:root[data-window-controls='custom'] .titlebar {
+  padding-right: 0;
+}
+
+.window-controls {
+  display: flex;
+  align-self: stretch;
+  margin-left: 8px;
+}
+
+.window-button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.window-button svg {
+  shape-rendering: crispEdges;
+}
+
+.window-close svg {
+  shape-rendering: geometricPrecision;
+}
+
+.window-button:hover {
+  background: var(--color-hover);
+}
+
+.window-button:active {
+  background: var(--color-pressed);
+}
+
+/* The system's close colour, in both themes. */
+.window-close:hover {
+  background: #c42b1c;
+  color: #ffffff;
+}
+
+.window-close:active {
+  background: #c83c2f;
+  color: #ffffff;
+}
+
+.breadcrumb {
+  min-width: 0;
+  margin-left: 8px;
+  font-size: var(--text-13);
+}
+
+.breadcrumb ol {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  white-space: nowrap;
+}
+
+.breadcrumb li {
+  color: var(--color-text-muted);
+}
+
+.breadcrumb li + li::before {
+  content: '/';
+  margin: 0 0.27em;
+  color: var(--color-text-faint);
+}
+
+.breadcrumb [aria-current='page'] {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+.titlebar-spacer {
+  flex: 1;
+  align-self: stretch;
+}
+
+.titlebar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.branch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  margin-right: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-page);
+  color: var(--color-text);
+  font-size: var(--text-12);
+  font-weight: var(--weight-medium);
+}
+
+.branch-pill svg {
+  color: var(--color-accent);
+}
+
+.branch-pill:hover:not(:disabled),
+.branch-pill[aria-expanded='true'] {
+  border-color: var(--color-text-faint);
+}
+
+/* A note has no branches: the pill only says where it is. */
+.branch-pill:disabled {
+  color: var(--color-text);
+}
+
+.save-state {
+  margin-right: 8px;
+  color: var(--color-text-muted);
+  font-size: var(--text-12);
+  white-space: nowrap;
+}
+
+.zoom-chip {
+  height: 24px;
+  margin-right: 4px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--text-12);
+  font-variant-numeric: tabular-nums;
+}
+
+.zoom-chip:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+/* ---- Workspace and pages ------------------------------------------------ */
+
+.workspace {
+  position: relative;
+  overflow: auto;
+  background: var(--color-workspace);
+  scrollbar-gutter: stable both-edges;
+  /* Quiet scrollbar where the OS draws a classic one (Windows); macOS overlays its own. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-text-faint) transparent;
+}
+
+.page-column {
+  position: relative;
+  width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--workspace-padding) 0;
+}
+
+/* Zero-height sticky rail: keeps the toolbar 40 px below the first page's top edge
+   and holds it there while the pages scroll. */
+.toolbar-rail {
+  position: sticky;
+  top: calc(var(--workspace-padding) + var(--toolbar-offset));
+  z-index: 3;
+  height: 0;
+}
+
+/* ---- Floating element toolbar ------------------------------------------ */
+
+.element-toolbar {
+  position: absolute;
+  top: 0;
+  right: calc(100% + var(--toolbar-gap));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-chrome);
+  box-shadow: var(--shadow-floating);
+  opacity: var(--toolbar-rest-opacity);
+  transition: opacity 160ms ease;
+}
+
+.element-toolbar:hover,
+.element-toolbar:focus-within {
+  opacity: 1;
+}
+
+@media (prefers-contrast: more) {
+  .element-toolbar {
+    opacity: 1;
+  }
+}
+
+.toolbar-button {
+  display: grid;
+  place-items: center;
+  width: var(--toolbar-button);
+  height: var(--toolbar-button);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-11);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.02em;
+}
+
+.toolbar-button:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.toolbar-button[aria-pressed='true'] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.toolbar-button:focus-visible {
+  outline-offset: 0;
+}
+
+.toolbar-divider {
+  height: 1px;
+  margin: 4px 4px; /* + the toolbar's 2 px gap = 6 px each side */
+  border: 0;
+  background: var(--color-border);
+}
+
+/* ---- Status bar --------------------------------------------------------- */
+
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--statusbar-height);
+  padding: 0 14px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-chrome);
+  color: var(--color-text-muted);
+  font-size: var(--text-12);
+  white-space: nowrap;
+  box-sizing: content-box;
+}
+
+.statusbar-scene {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statusbar-element {
+  margin-left: auto;
+}
+
+.statusbar-element strong {
+  color: var(--color-accent);
+  font-weight: var(--weight-semibold);
+}
+
+.statusbar-sep {
+  margin: 0 0.28em;
+}
+
+.statusbar-enter {
+  margin-right: 0.3em;
+  vertical-align: -1px;
+}
+
+/* ---- Popup menus ---------------------------------------------------------- */
+
+.menu {
+  position: fixed;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  padding: 4px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-panel);
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 0.08),
+    0 10px 28px rgb(0 0 0 / 0.12);
+}
+
+.menu-item {
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-13);
+  text-align: left;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.menu-item:hover:not(:disabled),
+.menu-item:focus-visible {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  outline: none;
+}
+
+.menu-item:disabled {
+  color: var(--color-text-faint);
+}
+
+/* A choice in a set: room for the check mark, drawn on the chosen one; the rest of
+   the menu lines up with it. */
+.menu:has([role='menuitemradio']) .menu-item {
+  padding-left: 28px;
+}
+
+.menu-item[role='menuitemradio'] {
+  position: relative;
+}
+
+.menu-item[aria-checked='true']::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 12px;
+  width: 4px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+.menu-separated {
+  position: relative;
+  margin-top: 9px;
+}
+
+.menu-separated::before {
+  position: absolute;
+  top: -5px;
+  right: 4px;
+  left: 4px;
+  height: 1px;
+  background: var(--color-border);
+  content: '';
+}
+
+/* ---- Focus mode -------------------------------------------------------- */
+
+/* The page only: the rest is hidden but kept, so it comes back as it was. */
+.app[data-focus] > .titlebar,
+.app[data-focus] > .statusbar,
+.app[data-focus] .app-main > :not(.app-content),
+.app[data-focus] .app-content > :not(.workspace, .find-bar),
+.app[data-focus] .toolbar-rail {
+  display: none;
+}
+
+/* Room below the last line, so typewriter scrolling can bring it to the middle. */
+.app[data-focus] .page-column {
+  padding-bottom: 50vh;
+}
+
+.focus-exit {
+  position: fixed;
+  top: 14px;
+  right: 18px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-12);
+}
+
+.focus-exit kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-page);
+  font: inherit;
+}
+
+.focus-footer {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-page);
+  color: var(--color-text-muted);
+  font-size: var(--text-12);
+  transform: translateX(-50%);
+}
+
+.focus-footer button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.focus-exit:hover,
+.focus-footer button:hover {
+  color: var(--color-text);
+}
+
+/* ---- Preferences ------------------------------------------------------- */
+
+.preferences {
+  width: 460px;
+}
+
+.preferences-group {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+
+.preferences-group + .preferences-group {
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.preferences-group legend {
+  margin-bottom: 10px;
+  padding: 0 var(--space-12, 12px) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-12);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.preferences-group .dialog-check {
+  margin-bottom: 10px;
+}
+
+.preferences-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  margin-bottom: 10px;
+}
+
+.preferences-label {
+  flex: 1 1 auto;
+}
+
+.preferences-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Radio buttons drawn as one row of buttons. */
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-page);
+}
+
+.segmented label {
+  position: relative;
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented span {
+  display: block;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--text-12);
+  white-space: nowrap;
+  cursor: default;
+}
+
+.segmented input:checked + span {
+  background: var(--color-pressed);
+  color: var(--color-text);
+}
+
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--color-focus-ring, var(--color-accent));
+  outline-offset: 1px;
+}
+
+/* The gear at the end of the status bar. */
+.statusbar-preferences {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-faint);
+}
+
+.statusbar-preferences:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+/* ---- Find and replace --------------------------------------------------- */
+
+.app-content {
+  position: relative;
+}
+
+.find-bar {
+  position: absolute;
+  top: 10px;
+  right: 18px;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-panel);
+  box-shadow: var(--shadow-floating);
+  font-size: var(--text-12);
+}
+
+.find-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.find-row input {
+  width: 220px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-page);
+  color: var(--color-text);
+  font: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Replace lines up with Find, after the toggle. */
+.find-row + .find-row input {
+  margin-left: 26px;
+}
+
+.find-row .button {
+  height: 26px;
+  padding: 0 10px;
+  font-size: var(--text-12);
+}
+
+.find-toggle,
+.find-button,
+.find-option {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.find-option {
+  width: 26px;
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+}
+
+.find-toggle:hover,
+.find-button:hover:not(:disabled),
+.find-option:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.find-option[aria-pressed='true'] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+.find-button:disabled {
+  opacity: 0.4;
+}
+
+.find-toggle svg {
+  transition: transform 120ms ease;
+}
+
+.find-toggle[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+
+.find-up {
+  transform: rotate(-90deg);
+}
+
+.find-down {
+  transform: rotate(90deg);
+}
+
+.find-count {
+  min-width: 70px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* The page count: a click shows the word count beside it. */
+.statusbar-counts {
+  margin: 0 -6px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.statusbar-counts:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}

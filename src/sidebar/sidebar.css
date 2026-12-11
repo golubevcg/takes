@@ -1,0 +1,336 @@
+/*
+ * Project sidebar (288 px): the project tree, then the open episode's
+ * scene navigator. Rows sit 8 px in from the edges; tree rows are 32 px, scene rows
+ * 29 px, and each tree level indents 16 px.
+ */
+
+.sidebar {
+  display: flex;
+  flex: 0 0 var(--sidebar-width);
+  flex-direction: column;
+  width: var(--sidebar-width);
+  min-height: 0;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-chrome);
+}
+
+.sidebar-section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sidebar-project {
+  flex: 0 1 auto;
+  min-height: 120px;
+  padding-bottom: 12px;
+}
+
+.sidebar-scenes {
+  flex: 1 1 0;
+  min-height: 140px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* Without a scene list the tree has the whole height. */
+.sidebar-project:only-child {
+  flex: 1 1 auto;
+}
+
+.sidebar-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  margin: 16px 0 6px;
+  padding: 0 12px 0 18px;
+}
+
+.sidebar-header h2 {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-12);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.sidebar-add {
+  width: 28px;
+  height: 28px;
+}
+
+.sidebar-count {
+  padding-right: 6px;
+  color: var(--color-text-muted);
+  font-size: var(--text-12);
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-scroll {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-text-faint) transparent;
+}
+
+/* ---- Tree ------------------------------------------------------------------ */
+
+.tree {
+  display: flex;
+  flex-direction: column;
+  padding: 0 8px;
+}
+
+.tree-row {
+  --depth: 0;
+
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px 0 calc(8px + var(--depth) * 16px);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: var(--text-14);
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tree-row:hover {
+  background: var(--color-hover);
+}
+
+.tree-row {
+  position: relative;
+}
+
+.tree-row[data-moving] {
+  opacity: 0.5;
+}
+
+/* Where a dragged row will land: a line above or below a row, or into a folder. */
+.tree-row[data-drop='before']::before,
+.tree-row[data-drop='after']::after {
+  position: absolute;
+  right: 8px;
+  left: calc(8px + var(--depth) * 16px);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-accent);
+  content: '';
+}
+
+.tree-row[data-drop='before']::before {
+  top: -1px;
+}
+
+.tree-row[data-drop='after']::after {
+  bottom: -1px;
+}
+
+.tree-row[data-drop='into'] {
+  background: var(--color-accent-soft);
+  box-shadow: inset 0 0 0 1.5px var(--color-accent);
+}
+
+.tree-row:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
+.tree-row[aria-selected='true'] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-weight: var(--weight-medium);
+}
+
+.tree-project {
+  font-weight: var(--weight-medium);
+}
+
+/* A little space between the seasons and the notes. */
+.tree-gap {
+  margin-top: 8px;
+}
+
+.tree-chevron {
+  display: grid;
+  flex: 0 0 16px;
+  place-items: center;
+  height: 16px;
+  color: var(--color-text-muted);
+  transition: transform 120ms ease;
+}
+
+.tree-row[aria-expanded='true'] > .tree-chevron {
+  transform: rotate(90deg);
+}
+
+.tree-icon {
+  display: grid;
+  flex: 0 0 16px;
+  place-items: center;
+  margin-right: 2px;
+  color: var(--color-text-secondary);
+}
+
+.tree-row[aria-selected='true'] .tree-icon {
+  color: var(--color-accent);
+}
+
+.tree-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tree-status {
+  flex: 0 0 auto;
+  color: var(--color-text-muted);
+  font-size: var(--text-12);
+  font-weight: var(--weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+
+.tree-row[aria-selected='true'] .tree-status {
+  color: var(--color-accent);
+}
+
+.tree-trashed {
+  color: var(--color-text-muted);
+}
+
+.tree-restore {
+  flex: 0 0 auto;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-panel);
+  color: var(--color-text);
+  font-size: var(--text-12);
+  opacity: 0;
+}
+
+.tree-trashed:hover .tree-restore,
+.tree-trashed:focus-within .tree-restore,
+.tree-trashed:focus .tree-restore {
+  opacity: 1;
+}
+
+.tree-rename {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 24px;
+  margin: 0 -4px;
+  padding: 0 4px;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-panel);
+  color: var(--color-text);
+  font: inherit;
+  outline: none;
+}
+
+/* ---- Scenes ------------------------------------------------------------------ */
+
+.scene-list {
+  margin: 0;
+  padding: 0 8px 12px;
+  list-style: none;
+}
+
+.scene-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 29px;
+  padding: 0 10px 0 8px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--text-13);
+  text-align: left;
+  cursor: default;
+  touch-action: none;
+}
+
+.scene-row:hover {
+  background: var(--color-hover);
+}
+
+.scene-row[aria-current='location'] {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.scene-row:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
+.scene-number {
+  flex: 0 0 20px;
+  color: var(--color-text-muted);
+  font-size: var(--text-12);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* The scene's storyline colour (.sl-swatch in timeline.css); hollow for none. */
+.scene-colour {
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+}
+
+.scene-heading {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+.scene-list[data-dragging] .scene-row {
+  cursor: grabbing;
+}
+
+.scene-row[data-moving] {
+  opacity: 0.5;
+}
+
+/* Where a dragged scene will land: a line above this row, or below the last. */
+.scene-row[data-drop-before]::before,
+.scene-list[data-drop-end] > li:last-child .scene-row::after {
+  position: absolute;
+  right: 8px;
+  left: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-accent);
+  content: '';
+}
+
+.scene-row[data-drop-before]::before {
+  top: -1px;
+}
+
+.scene-list[data-drop-end] > li:last-child .scene-row::after {
+  bottom: -1px;
+}
+
+.scene-empty {
+  margin: 0;
+  padding: 4px 18px 12px;
+  color: var(--color-text-muted);
+  font-size: var(--text-13);
+}

@@ -1,0 +1,117 @@
+/*
+ * Notes: simple rich text on one page-wide sheet, in
+ * the UI typeface. List items are flat blocks with an indent level; their bullets
+ * and numbers are drawn here (numbers come from a decoration: data-number).
+ */
+
+.note-sheet {
+  min-height: var(--page-height);
+  background: var(--color-page);
+  box-shadow: var(--shadow-page);
+}
+
+.note-text {
+  --note-indent: 24px;
+
+  min-height: var(--page-height);
+  padding: 72px 96px 96px;
+  outline: none;
+  color: var(--color-text);
+  caret-color: var(--color-caret);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+.note-text .note-block {
+  margin: 0 0 10px;
+}
+
+.note-text h1.note-block {
+  margin: 28px 0 12px;
+  font-size: 24px;
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.note-text h2.note-block {
+  margin: 22px 0 8px;
+  font-size: 18px;
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+}
+
+.note-text > .note-block:first-child {
+  margin-top: 0;
+}
+
+.note-text strong {
+  font-weight: var(--weight-semibold);
+}
+
+/* ---- Lists ---------------------------------------------------------------- */
+
+.note-text .note-bullet,
+.note-text .note-numbered {
+  --level: 0;
+
+  position: relative;
+  margin-bottom: 4px;
+  padding-left: calc((var(--level) + 1) * var(--note-indent));
+}
+
+.note-text [data-indent='1'] {
+  --level: 1;
+}
+
+.note-text [data-indent='2'] {
+  --level: 2;
+}
+
+.note-text [data-indent='3'] {
+  --level: 3;
+}
+
+.note-text .note-bullet::before,
+.note-text .note-numbered::before {
+  position: absolute;
+  left: calc(var(--level) * var(--note-indent));
+  width: var(--note-indent);
+  color: var(--color-text-muted);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.note-text .note-bullet::before {
+  content: '•';
+  text-align: center;
+}
+
+.note-text .note-bullet[data-indent='1']::before,
+.note-text .note-bullet[data-indent='3']::before {
+  content: '◦';
+}
+
+.note-text .note-bullet[data-indent='2']::before {
+  content: '▪';
+  font-size: 0.8em;
+  line-height: 2;
+}
+
+.note-text .note-numbered::before {
+  content: attr(data-number);
+  padding-right: 6px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The last item of a list keeps the usual space before what follows. */
+.note-text :is(.note-bullet, .note-numbered) + :not(.note-bullet, .note-numbered) {
+  margin-top: 10px;
+}

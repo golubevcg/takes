@@ -1,0 +1,24 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+*.tsbuildinfo
+
+# Tests
+playwright-report/
+test-results/
+e2e/.screenshots/
+
+# Tauri / Rust
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,61 @@
+/*
+ * What Courier Prime lacks, in the script: Cyrillic in the matching Courier Prime, then Greek
+ * and the rest in Cousine. Loaded only when a script needs them. The PDF falls back the same
+ * way (src/export/exporter.ts), so it looks like the screen. Every font is 10 to the inch.
+ */
+
+@font-face {
+  font-family: 'Courier Prime Cyrillic';
+  font-style: normal;
+  font-weight: 400;
+  src: url('../fonts/CourierPrimeCyrillic-Regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Courier Prime Cyrillic';
+  font-style: italic;
+  font-weight: 400;
+  src: url('../fonts/CourierPrimeCyrillic-Italic.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Courier Prime Cyrillic';
+  font-style: normal;
+  font-weight: 700;
+  src: url('../fonts/CourierPrimeCyrillic-Bold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Courier Prime Cyrillic';
+  font-style: italic;
+  font-weight: 700;
+  src: url('../fonts/CourierPrimeCyrillic-BoldItalic.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Cousine';
+  font-style: normal;
+  font-weight: 400;
+  src: url('../fonts/Cousine-Regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Cousine';
+  font-style: italic;
+  font-weight: 400;
+  src: url('../fonts/Cousine-Italic.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Cousine';
+  font-style: normal;
+  font-weight: 700;
+  src: url('../fonts/Cousine-Bold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Cousine';
+  font-style: italic;
+  font-weight: 700;
+  src: url('../fonts/Cousine-BoldItalic.ttf') format('truetype');
+}

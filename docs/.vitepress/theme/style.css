@@ -1,0 +1,88 @@
+/* The app's own accent (src/styles/tokens.css). */
+:root {
+  --vp-c-brand-1: #2f5d8a;
+  --vp-c-brand-2: #3a6d9f;
+  --vp-c-brand-3: #2f5d8a;
+  --vp-c-brand-soft: rgb(47 93 138 / 0.12);
+}
+
+.dark {
+  --vp-c-brand-1: #86abd6;
+  --vp-c-brand-2: #aac6e6;
+  --vp-c-brand-3: #3a6d9f;
+  --vp-c-brand-soft: rgb(134 171 214 / 0.16);
+}
+
+.vp-doc img {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+}
+
+.vp-doc kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--vp-c-divider);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--vp-c-bg-soft);
+  font-family: var(--vp-font-family-base);
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
+/* The home page: a heading, a sentence and a picture for each of the main ideas. */
+.tour {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* The same margins as the title above and the cards below. */
+@media (min-width: 640px) {
+  .tour {
+    padding: 0 48px;
+  }
+}
+
+@media (min-width: 960px) {
+  .tour {
+    padding: 0 64px;
+  }
+}
+
+.tour h2 {
+  margin: 96px 0 0;
+  padding: 0;
+  border: 0;
+  font-size: 32px;
+  line-height: 40px;
+}
+
+.tour h2 .header-anchor {
+  display: none;
+}
+
+.tour p {
+  max-width: 620px;
+  margin: 12px 0 32px;
+  color: var(--vp-c-text-2);
+  font-size: 17px;
+}
+
+.tour p:has(img) {
+  max-width: none;
+  margin: 0;
+}
+
+.tour img {
+  width: 100%;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.08);
+}
+
+.dark .light-only,
+html:not(.dark) .dark-only {
+  display: none;
+}
+
+.more {
+  margin-top: 72px;
+}

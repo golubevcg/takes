@@ -1,0 +1,271 @@
+/*
+ * Pages and the script editor.
+ *
+ * The pagination engine decides every line and page break. The browser never wraps
+ * (white-space: pre); the engine's breaks arrive as decorations:
+ *   margins         blank lines before an element, by type (below)
+ *   .line-wrap      a soft wrap inside an element
+ *   .page-break     the rest of a page, its bottom margin, the gap and the next top margin
+ * Every line is exactly 16 px, so text positions match the page sheets drawn behind.
+ *
+ * Courier Prime 12 pt is 10 characters per inch: one column is 0.1 in (9.6 px).
+ */
+
+/* ---- Page sheets ------------------------------------------------------- */
+
+.page-sheets {
+  position: absolute;
+  top: var(--workspace-padding);
+  left: 0;
+  width: var(--page-width);
+}
+
+.page {
+  position: absolute;
+  left: 0;
+  width: var(--page-width);
+  height: var(--page-height);
+  background: var(--color-page);
+  box-shadow: var(--shadow-page);
+}
+
+.page-number {
+  position: absolute;
+  top: var(--page-number-top);
+  right: var(--page-margin-right);
+  margin: 0;
+  color: var(--color-script-text);
+  font-family: var(--font-script);
+  font-size: var(--script-font-size);
+  line-height: var(--script-line);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---- Script text ------------------------------------------------------- */
+
+.script-mount {
+  position: relative;
+  z-index: 1; /* above the sheets */
+}
+
+.script-text {
+  --ch: calc(var(--script-font-size) * 0.6);
+
+  min-height: var(--script-min-height, var(--page-height));
+  padding: var(--page-margin-top) var(--page-margin-right) var(--page-margin-bottom)
+    var(--page-margin-left);
+  outline: none;
+  color: var(--color-script-text);
+  caret-color: var(--color-caret);
+  font-family: var(--font-script);
+  font-size: var(--script-font-size);
+  line-height: var(--script-line);
+  font-kerning: none;
+  font-variant-ligatures: none;
+  font-feature-settings: 'liga' 0;
+  white-space: pre;
+  word-wrap: normal;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+.script-text .el {
+  margin: var(--script-line) 0 0; /* one blank line before most elements */
+  white-space: pre;
+}
+
+.script-text .el-sceneHeading {
+  margin-top: calc(2 * var(--script-line));
+  /* A jump from the scene navigator leaves a little of the page above the heading. */
+  scroll-margin-top: 96px;
+}
+
+.script-text[data-heading-space='1'] .el-sceneHeading {
+  margin-top: var(--script-line);
+}
+
+/* Scene numbers (src/editor/sceneNumbers.ts): three columns out from the text on each side. */
+.script-text .el-sceneHeading[data-scene-number] {
+  position: relative;
+}
+
+.script-text .el-sceneHeading[data-scene-number]::before,
+.script-text .el-sceneHeading[data-scene-number]::after {
+  content: attr(data-scene-number);
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.script-text .el-sceneHeading[data-scene-number]::before {
+  right: calc(100% + 3 * var(--ch));
+}
+
+.script-text .el-sceneHeading[data-scene-number]::after {
+  left: calc(100% + 3 * var(--ch));
+}
+
+.script-text .el-parenthetical,
+.script-text .el-dialogue,
+.script-text > p.el:first-of-type {
+  margin-top: 0;
+}
+
+/* Set by the pagination plugin when the engine's spacing differs from the above. */
+.script-text .el.sb0 {
+  margin-top: 0;
+}
+
+.script-text .el.sb1 {
+  margin-top: var(--script-line);
+}
+
+.script-text .el.sb2 {
+  margin-top: calc(2 * var(--script-line));
+}
+
+/* Indents from the left margin, in columns (layout.ts). */
+.script-text .el-character {
+  margin-left: calc(22 * var(--ch));
+}
+
+.script-text .el-parenthetical {
+  margin-left: calc(16 * var(--ch));
+}
+
+.script-text .el-dialogue {
+  margin-left: calc(10 * var(--ch));
+}
+
+/* Right-aligned to the right margin, 60 columns from the left one. */
+.script-text .el-transition {
+  width: calc(60 * var(--ch));
+  text-align: right;
+}
+
+.script-text .el-centered {
+  width: calc(60 * var(--ch));
+  text-align: center;
+}
+
+.line-wrap {
+  display: block;
+}
+
+.page-break {
+  display: block;
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pb-more,
+.pb-contd {
+  position: absolute;
+  white-space: pre;
+}
+
+.pb-more {
+  top: 0;
+}
+
+.pb-contd {
+  bottom: 0;
+}
+
+.cue-suffix {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Non-printing Fountain content (notes, sections, synopses, cut text): a small
+   marker in the left margin that takes no space on the page. */
+.el-comment {
+  position: relative;
+  height: 0;
+}
+
+.el-comment::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: -28px;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--color-text-faint);
+  cursor: help;
+}
+
+.el-comment-section::before {
+  border-radius: 0;
+  height: 2px;
+  top: 7px;
+  width: 12px;
+  left: -30px;
+}
+
+.el-comment.ProseMirror-selectednode {
+  outline: none;
+}
+
+.el-comment.ProseMirror-selectednode::before {
+  background: var(--color-accent);
+}
+
+/* ---- Autocomplete ------------------------------------------------------ */
+
+.autocomplete {
+  position: absolute;
+  z-index: 2;
+  min-width: 180px;
+  max-width: 360px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--color-chrome);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-floating);
+  color: var(--color-text);
+  font-family: var(--font-script);
+  font-size: var(--text-13);
+  line-height: 1.4;
+}
+
+.autocomplete li {
+  padding: 4px 8px;
+  border-radius: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: default;
+}
+
+.autocomplete li[aria-selected='true'] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+/* Focus mode: the block with the caret stays sharp, the rest is dimmed (src/editor/focus.ts). */
+.script-text[data-focus] > * {
+  transition: color 160ms ease;
+}
+
+.script-text[data-focus] > :not(.focus-current) {
+  color: var(--color-text-faint);
+}
+
+/* Find (src/editor/find.ts). */
+.script-text .find-match {
+  border-radius: 2px;
+  background: var(--color-find-match);
+}
+
+.script-text .find-current {
+  background: var(--color-find-current);
+}

@@ -1,0 +1,11 @@
+node_modules
+dist
+coverage
+docs/.vitepress/dist
+docs/.vitepress/cache
+playwright-report
+test-results
+src-tauri/target
+src-tauri/gen
+src-tauri/icons
+package-lock.json

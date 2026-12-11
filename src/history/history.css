@@ -1,0 +1,999 @@
+/* History panel, compare view and the snapshot dialog. */
+
+/* ---- Layout: the workspace shares the row with the panel ------------------ */
+
+.app-main {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.app-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.app-content > .workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* ---- Buttons ---------------------------------------------------------------- */
+
+.button {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-panel);
+  color: var(--color-text);
+  font-size: var(--text-13);
+  white-space: nowrap;
+  cursor: default;
+}
+
+.button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-panel), var(--color-text) 5%);
+}
+
+.button:disabled {
+  opacity: 0.5;
+}
+
+.button-primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-page);
+}
+
+.button-primary:hover:not(:disabled) {
+  background: var(--color-accent-strong);
+  border-color: var(--color-accent-strong);
+}
+
+/* Not yet: grey, such as "Finish merge" before every scene is decided. */
+.button-primary:disabled {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--color-panel), var(--color-text) 8%);
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+/* ---- History panel ---------------------------------------------------------- */
+
+.history-panel {
+  display: flex;
+  flex: 0 0 342px;
+  flex-direction: column;
+  width: 342px;
+  min-height: 0;
+  border-left: 1px solid var(--color-border);
+  background: var(--color-panel);
+}
+
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 10px 8px 14px;
+}
+
+.history-header h2 {
+  margin: 0;
+  font-size: var(--text-14);
+  font-weight: 600;
+}
+
+.history-branches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 14px 12px;
+}
+
+.history-branch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-panel);
+  color: var(--color-text);
+  font-size: var(--text-13);
+  cursor: default;
+}
+
+.history-branch:hover:not([aria-current]) {
+  background: var(--color-hover);
+}
+
+.history-branch[aria-current] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+/* Compared with now, as a point being compared is. */
+.history-branch[aria-pressed='true'] {
+  border-color: var(--color-storyline-b);
+  background: var(--color-storyline-b-soft);
+  color: var(--color-storyline-b-text);
+}
+
+.history-branch-new {
+  width: 28px;
+  padding: 0;
+  border-style: dashed;
+  color: var(--color-text-secondary);
+}
+
+.history-save {
+  height: 34px;
+  margin: 0 14px 14px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-text);
+  color: var(--color-panel);
+  font-size: var(--text-14);
+  font-weight: 500;
+}
+
+.history-save:hover {
+  background: color-mix(in srgb, var(--color-text), var(--color-panel) 15%);
+}
+
+.history-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 10px 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--color-border);
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.history-item {
+  position: relative;
+  padding: 0 8px;
+}
+
+/* The line through the dots: from this dot to the next one. */
+.history-item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 28px;
+  bottom: -28px;
+  left: 29px;
+  width: 1.5px;
+  background: var(--color-accent);
+}
+
+.history-item button {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  /* Room for the lines of other branches, 21 px each. */
+  padding: 10px 12px 10px calc(52px + var(--lanes, 0) * 21px);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  text-align: left;
+}
+
+.history-item button:hover {
+  background: var(--color-hover);
+}
+
+.history-item[data-comparing] button {
+  border-color: var(--color-comparing-border);
+  background: var(--color-comparing);
+}
+
+.history-dot {
+  position: absolute;
+  top: 17px;
+  left: 16px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  z-index: 1;
+}
+
+/* Session points are quieter than snapshots. */
+.history-session .history-dot {
+  width: 8px;
+  height: 8px;
+  top: 18px;
+  left: 17px;
+  border: 1.5px solid var(--color-accent);
+  background: var(--color-panel);
+}
+
+.history-now .history-dot {
+  width: 12px;
+  height: 12px;
+  top: 16px;
+  left: 15px;
+  border: 1.5px dotted var(--color-accent);
+  background: var(--color-panel);
+}
+
+.history-item[data-comparing] .history-dot {
+  background: var(--color-storyline-b);
+  border-color: var(--color-storyline-b);
+  box-shadow: 0 0 0 2px var(--color-panel);
+}
+
+/* ---- Other branches beside this one's line ---------------------------------------- */
+
+.history-item,
+.history-lane {
+  --lane-color: var(--color-accent);
+}
+
+[data-lane='1'] {
+  --lane-color: var(--color-storyline-b);
+}
+
+[data-lane='2'] {
+  --lane-color: var(--color-storyline-green);
+}
+
+[data-lane='3'] {
+  --lane-color: var(--color-storyline-purple);
+}
+
+[data-lane='4'] {
+  --lane-color: var(--color-storyline-teal);
+}
+
+[data-lane='5'] {
+  --lane-color: var(--color-storyline-rose);
+}
+
+.history-item[data-lane] .history-dot {
+  left: calc(16px + var(--lane) * 21px);
+  background: var(--lane-color);
+}
+
+.history-lane {
+  position: absolute;
+  z-index: 1;
+  left: calc(29px + var(--lane) * 21px);
+  width: 1.5px;
+  background: var(--lane-color);
+  pointer-events: none;
+}
+
+.history-lane[data-line='through'] {
+  top: 0;
+  bottom: 0;
+}
+
+/* From the branch's newest point down. */
+.history-lane[data-line='start'] {
+  top: 22px;
+  bottom: 0;
+}
+
+/* Where it parted: a curve up from this branch's dot to the lane. */
+.history-lane[data-line='fork'] {
+  top: 0;
+  left: 29px;
+  width: calc(var(--lane) * 21px + 1.5px);
+  height: 22px;
+  background: none;
+}
+
+.history-lane svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.history-lane path {
+  fill: none;
+  stroke: var(--lane-color);
+  stroke-width: 1.5px;
+}
+
+/* A run chosen with Shift+click, to combine. */
+.history-item[data-chosen] button {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.history-run {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-13);
+}
+
+.history-run span {
+  flex: 1 1 auto;
+  color: var(--color-text-secondary);
+}
+
+.history-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.history-title {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: var(--text-14);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-session .history-title,
+.history-now .history-title {
+  color: var(--color-text-secondary);
+}
+
+.history-now .history-title {
+  font-style: italic;
+}
+
+.history-when {
+  color: var(--color-text-muted);
+  font-size: var(--text-12);
+}
+
+.history-badge {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-size: var(--text-11);
+  font-weight: 500;
+}
+
+.history-badge-comparing {
+  background: var(--color-storyline-b-soft);
+  color: var(--color-storyline-b-text);
+}
+
+.history-footer {
+  margin: 0;
+  padding: 14px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-12);
+  line-height: 1.5;
+}
+
+/* ---- Compare bar -------------------------------------------------------------- */
+
+.compare-bar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  min-height: 50px;
+  padding: 8px 14px 8px 16px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-chrome);
+  white-space: nowrap;
+}
+
+.compare-label {
+  color: var(--color-text-secondary);
+}
+
+/* The version shown read-only in place of a note. */
+.compare-version {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compare-chip {
+  position: relative;
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 60px;
+  max-width: 280px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-panel);
+  color: var(--color-text);
+}
+
+.compare-chip:focus-within {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.compare-chip-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compare-chip select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font: inherit;
+  cursor: default;
+}
+
+.compare-swap {
+  width: 26px;
+  height: 26px;
+  color: var(--color-text-muted);
+}
+
+.compare-legend {
+  display: flex;
+  flex: 1 1 0;
+  gap: 14px;
+  min-width: 0;
+  margin-left: 10px;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+}
+
+.compare-legend-item {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.diff-mark-added {
+  color: var(--color-diff-added-mark);
+  font-weight: 600;
+}
+
+.diff-mark-removed {
+  color: var(--color-diff-removed-mark);
+  font-weight: 600;
+}
+
+.compare-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* ---- Compare sheets ------------------------------------------------------------ */
+
+.compare-column {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--workspace-padding) 0;
+}
+
+.compare-sheet {
+  position: relative;
+  min-height: 240px;
+  padding: var(--page-margin-top) var(--page-margin-right) var(--page-margin-bottom)
+    var(--page-margin-left);
+  background: var(--color-page);
+  box-shadow: var(--shadow-page);
+}
+
+.compare-column:has(.compare-sheet + .compare-sheet) .compare-sheet[data-active] {
+  outline: 2px solid var(--color-accent-soft);
+  outline-offset: 4px;
+}
+
+.compare-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+}
+
+.compare-text {
+  --ch: calc(var(--script-font-size) * 0.6);
+
+  color: var(--color-script-text);
+  font-family: var(--font-script);
+  font-size: var(--script-font-size);
+  line-height: var(--script-line);
+  font-kerning: none;
+  font-variant-ligatures: none;
+  white-space: pre;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+/* One element: its tint runs 6 px past the text on both sides. */
+.diff-el {
+  position: relative;
+  width: calc(var(--width) * var(--ch) + 12px);
+  margin-left: calc(var(--indent) * var(--ch) - 6px);
+  padding: 0 6px;
+}
+
+/* A cue's tint runs to the right margin. */
+.diff-el.el-character {
+  width: calc((60 - var(--indent)) * var(--ch) + 12px);
+}
+
+.diff-line {
+  min-height: var(--script-line);
+}
+
+.diff-onlyA {
+  background: var(--color-diff-removed);
+  color: var(--color-diff-removed-text);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.diff-onlyB {
+  background: var(--color-diff-added);
+  color: var(--color-diff-added-text);
+}
+
+.diff-marker {
+  position: absolute;
+  top: 0;
+  left: -26px;
+  text-decoration: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---- Dialog ---------------------------------------------------------------------- */
+
+.dialog {
+  width: 380px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-panel);
+  color: var(--color-text);
+  box-shadow: var(--shadow-floating);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.2);
+}
+
+.dialog h2 {
+  margin: 0 0 12px;
+  font-size: var(--text-14);
+  font-weight: 600;
+}
+
+.dialog-note {
+  margin: -4px 0 12px;
+  color: var(--color-text-muted);
+}
+
+.dialog-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  color: var(--color-text-secondary);
+}
+
+.dialog-field input {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-page);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-14);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.dialog-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.dialog-problem {
+  margin: -4px 0 12px;
+  color: var(--color-diff-removed-text);
+}
+
+/* ---- Bringing a branch in ---------------------------------------------------------- */
+
+.merge {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.merge-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 10px 20px 10px 18px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-panel);
+}
+
+.merge-icon {
+  flex: none;
+  color: var(--color-accent);
+}
+
+.merge-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.merge-heading h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.merge-heading p {
+  margin: 2px 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-13);
+}
+
+.merge-source {
+  color: var(--color-storyline-b-text);
+}
+
+.merge-target {
+  color: var(--color-accent-strong);
+}
+
+.merge-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* ---- The changed scenes ---- */
+
+.merge-list {
+  display: flex;
+  flex: 0 0 300px;
+  flex-direction: column;
+  width: 300px;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-chrome);
+}
+
+.merge-list h3 {
+  margin: 0;
+  padding: 18px 14px 8px;
+  color: var(--color-text-muted);
+  font-size: var(--text-11);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.merge-list ol {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 8px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.merge-list li button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.merge-list li button:hover {
+  background: var(--color-hover);
+}
+
+.merge-list li button[aria-current] {
+  background: var(--color-panel);
+  box-shadow: var(--shadow-floating);
+}
+
+.merge-number {
+  flex: 0 0 22px;
+  color: var(--color-text-muted);
+  font-size: var(--text-13);
+  text-align: right;
+}
+
+.merge-scene {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.merge-title {
+  overflow: hidden;
+  font-size: var(--text-14);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.merge-what {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-12);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.merge-badge {
+  flex: none;
+  max-width: 96px;
+  overflow: hidden;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-12);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.merge-badge[data-kind='auto'],
+.merge-badge[data-kind='decided'] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+.merge-badge[data-kind='choose'] {
+  background: var(--color-storyline-b-soft);
+  color: var(--color-storyline-b-text);
+}
+
+.merge-help {
+  padding: 14px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-12);
+  line-height: 1.5;
+}
+
+.merge-help p {
+  margin: 0;
+}
+
+.merge-help p + p {
+  margin-top: 10px;
+}
+
+/* ---- The two sides of a scene ---- */
+
+.merge-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-workspace);
+}
+
+.merge-cards {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 20px;
+  min-height: 0;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.merge-card {
+  /* The scene prints 60 characters wide; the type is sized to fit the card. */
+  container-type: inline-size;
+  min-width: 0;
+  min-height: 460px;
+  border-radius: var(--radius-lg);
+  background: var(--color-page);
+  box-shadow: var(--shadow-page);
+}
+
+.merge-card > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.merge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.merge-card[data-editing] {
+  box-shadow:
+    0 0 0 2px var(--color-accent),
+    var(--shadow-page);
+}
+
+.merge-card[data-side='source'] .merge-dot {
+  background: var(--color-storyline-b);
+}
+
+.merge-card-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-14);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.merge-when {
+  color: var(--color-text-muted);
+  font-size: var(--text-12);
+}
+
+.merge-text,
+.merge-editor {
+  /* Never too small to read: a narrow card (the sidebar open) scrolls sideways instead. */
+  --script-font-size: clamp(11px, calc((100cqw - 64px) / 36), 14px);
+  --script-line: var(--script-font-size);
+
+  overflow-x: auto;
+}
+
+.merge-text {
+  padding: 28px 32px 32px;
+}
+
+/* What only this side has: main's in orange, the branch's in blue, neither struck out. */
+.merge-text .diff-onlyA {
+  text-decoration: none;
+}
+
+.merge-card[data-side='source'] .diff-onlyA {
+  background: var(--color-diff-added);
+  color: var(--color-diff-added-text);
+}
+
+.merge-comment {
+  margin: 0 0 8px -6px;
+  padding: 2px 6px;
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--text-12);
+  white-space: normal;
+}
+
+.merge-comment span {
+  font-weight: 600;
+}
+
+.merge-comment[data-changed] {
+  background: var(--color-diff-removed);
+  color: var(--color-diff-removed-text);
+}
+
+.merge-card[data-side='source'] .merge-comment[data-changed] {
+  background: var(--color-diff-added);
+  color: var(--color-diff-added-text);
+}
+
+.merge-absent,
+.merge-empty {
+  margin: 0;
+  padding: 24px;
+  color: var(--color-text-muted);
+  font-size: var(--text-13);
+}
+
+.merge-empty {
+  margin: auto;
+  max-width: 420px;
+  text-align: center;
+}
+
+/* Combine by hand: the scene in the editor, at the card's size. */
+.merge-editor .script-text {
+  min-height: 400px;
+  padding: 28px 32px 32px;
+}
+
+.merge-editor .script-mount {
+  position: relative;
+}
+
+/* ---- The choice ---- */
+
+.merge-decide {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-panel);
+}
+
+.merge-decide p {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-14);
+}
+
+.merge-decide .button[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+.merge-next {
+  height: 30px;
+  padding: 0 4px 0 12px;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font-size: var(--text-13);
+  white-space: nowrap;
+}
+
+.merge-next:disabled {
+  color: var(--color-text-faint);
+}

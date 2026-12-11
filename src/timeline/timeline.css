@@ -1,0 +1,947 @@
+/* The story timeline: drawer and full screen. */
+
+/* ---- Storyline colours ---------------------------------------------------------
+ * A storyline's colour as four variables, for blocks, swatches and the scene
+ * navigator: --sl (the colour), --sl-soft (a block's fill), --sl-text (text on the
+ * fill) and --sl-solid / --sl-on-solid (a selected block). */
+
+.sl-blue {
+  --sl: var(--color-storyline-a);
+  --sl-soft: var(--color-storyline-a-soft);
+  --sl-text: var(--color-storyline-a-text);
+}
+
+.sl-orange {
+  --sl: var(--color-storyline-b);
+  --sl-soft: var(--color-storyline-b-soft);
+  --sl-text: var(--color-storyline-b-text);
+}
+
+.sl-grey {
+  --sl: var(--color-storyline-c);
+  --sl-soft: var(--color-storyline-c-soft);
+  --sl-text: var(--color-storyline-c-text);
+}
+
+.sl-green {
+  --sl: var(--color-storyline-green);
+  --sl-soft: var(--color-storyline-green-soft);
+  --sl-text: var(--color-storyline-green-text);
+}
+
+.sl-purple {
+  --sl: var(--color-storyline-purple);
+  --sl-soft: var(--color-storyline-purple-soft);
+  --sl-text: var(--color-storyline-purple-text);
+}
+
+.sl-rose {
+  --sl: var(--color-storyline-rose);
+  --sl-soft: var(--color-storyline-rose-soft);
+  --sl-text: var(--color-storyline-rose-text);
+}
+
+.sl-teal {
+  --sl: var(--color-storyline-teal);
+  --sl-soft: var(--color-storyline-teal-soft);
+  --sl-text: var(--color-storyline-teal-text);
+}
+
+.sl-ochre {
+  --sl: var(--color-storyline-ochre);
+  --sl-soft: var(--color-storyline-ochre-soft);
+  --sl-text: var(--color-storyline-ochre-text);
+}
+
+/* No storyline (or one that was deleted): neutral. */
+.sl-none {
+  --sl: var(--color-text-faint);
+  --sl-soft: var(--color-panel);
+  --sl-text: var(--color-text-secondary);
+}
+
+/* Selected: light theme, the dark text colour as a fill with white text (blue uses
+   its own colour); dark theme, the light colour with dark text. */
+:is(
+  .sl-blue,
+  .sl-orange,
+  .sl-grey,
+  .sl-green,
+  .sl-purple,
+  .sl-rose,
+  .sl-teal,
+  .sl-ochre,
+  .sl-none
+) {
+  --sl-solid: var(--sl-text);
+  --sl-on-solid: #ffffff;
+}
+
+.sl-blue {
+  --sl-solid: var(--color-storyline-a);
+}
+
+:root[data-theme='dark']
+  :is(
+    .sl-blue,
+    .sl-orange,
+    .sl-grey,
+    .sl-green,
+    .sl-purple,
+    .sl-rose,
+    .sl-teal,
+    .sl-ochre,
+    .sl-none
+  ) {
+  --sl-solid: var(--sl);
+  --sl-on-solid: var(--color-chrome);
+}
+
+:root[data-theme='dark'] .sl-none {
+  --sl-solid: var(--color-text-secondary);
+}
+
+.sl-swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--sl);
+}
+
+.sl-swatch.sl-none {
+  border: 1.5px solid var(--color-text-faint);
+  background: transparent;
+}
+
+/* ---- The drawer and full screen ---------------------------------------------------- */
+
+.timeline {
+  --tl-label: 132px;
+  --tl-row: 52px;
+  --tl-block: 36px;
+  --tl-pad: 12px;
+
+  display: flex;
+  flex: 0 0 var(--timeline-height);
+  flex-direction: column;
+  /* Leave the page some room in a short window. */
+  max-height: calc(100% - 120px);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-chrome);
+  animation: timeline-in 180ms ease-out;
+}
+
+@keyframes timeline-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+.timeline[data-mode='scene'] {
+  --tl-row: 80px;
+  --tl-block: 66px;
+}
+
+.timeline[data-full] {
+  --tl-label: 140px;
+
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  max-height: none;
+  border-top: 0;
+  animation: none;
+}
+
+.timeline[data-full][data-mode='scene'] {
+  --tl-row: 120px;
+  --tl-block: 96px;
+}
+
+/* Full screen hides the rest of the window (kept, not unmounted: the script keeps its place). */
+.app[data-full-timeline] > :not(.app-main),
+.app[data-full-timeline] .app-main > :not(.app-content),
+.app[data-full-timeline] .app-content > :not(.timeline) {
+  visibility: hidden;
+}
+
+.timeline-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+  height: 46px;
+  padding: 0 10px 0 14px;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.timeline[data-full] .timeline-header {
+  height: var(--titlebar-height);
+  box-sizing: content-box;
+}
+
+:root[data-window-controls='mac-overlay'] .timeline[data-full] .timeline-header {
+  padding-left: 80px;
+}
+
+:root[data-window-controls='custom'] .timeline[data-full] .timeline-header {
+  padding-right: 0;
+}
+
+.timeline-header h2 {
+  margin: 0;
+  font-size: var(--text-14);
+  font-weight: var(--weight-semibold);
+}
+
+.timeline-header h2 span {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-regular);
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  background: var(--color-pressed);
+}
+
+.segmented button {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--text-13);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--color-panel);
+  color: var(--color-text);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+.timeline-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  list-style: none;
+}
+
+.timeline-legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend-block {
+  width: 18px;
+  height: 13px;
+  border: 1px solid var(--color-storyline-a);
+  border-radius: 3px;
+  background: var(--color-storyline-a-soft);
+}
+
+.legend-card {
+  border-style: dashed;
+  background: transparent;
+}
+
+.timeline-spacer {
+  flex: 1;
+  align-self: stretch;
+}
+
+.timeline-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.button-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 9px;
+}
+
+.timeline-esc {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-13);
+}
+
+.timeline-esc kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: var(--text-12);
+}
+
+.timeline-esc:hover {
+  color: var(--color-text);
+}
+
+.timeline-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* ---- The grid: labels, acts, ruler, lanes ------------------------------------------- */
+
+.timeline-scroll {
+  position: relative;
+  /* Focused blocks scroll clear of the sticky labels and act row. */
+  scroll-padding: 64px 24px 12px calc(var(--tl-label) + 12px);
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-text-faint) transparent;
+}
+
+.timeline-grid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 100%;
+  min-height: 100%;
+}
+
+/* The ruler and the storyline rows: the playhead's height. */
+.timeline-story {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+}
+
+.timeline-top,
+.timeline-row {
+  display: flex;
+  flex: none;
+}
+
+.timeline-top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-chrome);
+}
+
+.timeline-label {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex: 0 0 var(--tl-label);
+  flex-direction: column;
+  justify-content: center;
+  width: var(--tl-label);
+  padding: 0 10px 0 14px;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-chrome);
+}
+
+.timeline-top > .timeline-label {
+  z-index: 4;
+}
+
+.timeline-lanes {
+  position: relative;
+  flex: 1 0 auto;
+}
+
+.timeline-acts {
+  position: relative;
+  height: 32px;
+}
+
+.timeline-act-span {
+  position: absolute;
+  top: 6px;
+  height: 22px;
+  border-left: 1.5px solid var(--color-border-strong);
+}
+
+.timeline-act {
+  position: sticky;
+  left: var(--tl-label);
+  display: block;
+  height: 22px;
+  max-width: min(100%, 260px);
+  padding: 0 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--text-13);
+  font-weight: var(--weight-medium);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timeline[data-full] .timeline-act {
+  font-size: var(--text-12);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.timeline-act:hover {
+  color: var(--color-text);
+}
+
+.timeline-act:focus-visible {
+  outline-offset: 0;
+}
+
+.timeline-act-input,
+.timeline-idea-input {
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-page);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-13);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.timeline-act-input {
+  position: absolute;
+  top: 4px;
+  width: 180px;
+}
+
+.timeline-ruler {
+  position: relative;
+  height: 24px;
+  color: var(--color-text-muted);
+  font-size: var(--text-11);
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-tick {
+  position: absolute;
+  bottom: 0;
+  height: 22px;
+  padding: 3px 0 0 5px;
+  border-left: 1px solid var(--color-border-strong);
+}
+
+.timeline-row {
+  height: var(--tl-row);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.timeline-row-name {
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-13);
+  font-weight: var(--weight-semibold);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timeline-row-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+}
+
+.timeline-row-name:hover {
+  color: var(--color-accent);
+}
+
+.timeline-row-name:focus-visible {
+  outline-offset: 1px;
+}
+
+/* No swatch by the row names in the drawer: its header has the legend. */
+.timeline:not([data-full]) .timeline-row-name .sl-swatch {
+  display: none;
+}
+
+.timeline-row-note {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-12);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timeline[data-full] .timeline-row-note {
+  padding-left: 17px;
+}
+
+.timeline-ideas .timeline-row-note {
+  white-space: normal;
+}
+
+.timeline-row-loose .timeline-row-name {
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-medium);
+}
+
+.timeline-add-row {
+  height: 34px;
+}
+
+.timeline-add-storyline {
+  align-self: flex-start;
+  height: 24px;
+  padding: 0 6px;
+  margin-left: -6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-12);
+}
+
+.timeline-add-storyline:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.timeline-hint {
+  position: absolute;
+  top: 50%;
+  left: var(--tl-pad);
+  color: var(--color-text-muted);
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+/* ---- Blocks --------------------------------------------------------------------------- */
+
+.timeline-block {
+  position: absolute;
+  top: calc((var(--tl-row) - var(--tl-block)) / 2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--tl-block);
+  padding: 0 7px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--sl) 32%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--sl-soft);
+  color: var(--sl-text);
+  font-size: var(--text-13);
+  font-weight: var(--weight-medium);
+  text-align: left;
+  white-space: nowrap;
+  touch-action: none;
+}
+
+.timeline-block:hover {
+  border-color: var(--sl);
+}
+
+.timeline-block .block-number {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-regular);
+  opacity: 0.85;
+}
+
+.timeline-block .block-label {
+  overflow: hidden;
+}
+
+/* A card: planned, not in the script yet. */
+.timeline-block[data-card] {
+  border: 1.5px dashed var(--sl);
+  background: color-mix(in srgb, var(--sl-soft) 45%, var(--color-chrome));
+}
+
+.timeline-block[aria-current='true'] {
+  border-color: var(--sl-solid);
+  background: var(--sl-solid);
+  color: var(--sl-on-solid);
+  box-shadow:
+    0 0 0 2px var(--color-chrome),
+    0 0 0 3.5px var(--sl-solid);
+}
+
+.timeline-block[aria-current='true'][data-card] {
+  border-style: dashed;
+  border-color: var(--sl-on-solid);
+}
+
+.timeline-block:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+/* By scene: a card with its number, title and summary. */
+.timeline[data-mode='scene'] .timeline-block {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 1px;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.timeline[data-mode='scene'] .block-number {
+  font-size: var(--text-11);
+  font-weight: var(--weight-medium);
+}
+
+.timeline[data-mode='scene'] .block-label {
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.block-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--text-12);
+  font-weight: var(--weight-regular);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+.timeline[data-full] .block-summary {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+/* Dragging: the block fades where it was; a copy follows the pointer. */
+.timeline-block[data-moving],
+.timeline-idea[data-moving] {
+  opacity: 0.35;
+}
+
+.timeline-ghost {
+  position: absolute !important;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0.92;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+}
+
+.timeline[data-dragging] {
+  cursor: grabbing;
+}
+
+.timeline-drop {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  z-index: 2;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--color-accent);
+  pointer-events: none;
+}
+
+/* ---- Ideas ------------------------------------------------------------------------------ */
+
+.timeline-ideas {
+  min-height: 56px;
+  height: auto;
+}
+
+.timeline[data-full] .timeline-ideas {
+  min-height: 132px;
+}
+
+.timeline-ideas .timeline-lanes {
+  position: sticky;
+  left: var(--tl-label);
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px var(--tl-pad);
+}
+
+.timeline-ideas[data-drop-active] .timeline-lanes {
+  background: var(--color-accent-soft);
+}
+
+.timeline-idea {
+  max-width: 240px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-comparing-border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-comparing) 45%, var(--color-panel));
+  color: var(--color-text);
+  font-size: var(--text-13);
+  line-height: 1.35;
+  text-align: left;
+  touch-action: none;
+}
+
+.timeline[data-full] .timeline-idea {
+  width: 170px;
+  max-width: none;
+  min-height: 56px;
+  padding: 10px 14px;
+  font-size: var(--text-14);
+}
+
+.timeline-idea[aria-current='true'] {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+.timeline-idea-input {
+  width: 220px;
+  height: 32px;
+}
+
+.timeline-add-idea {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-13);
+}
+
+.timeline[data-full] .timeline-add-idea {
+  min-height: 56px;
+  font-size: var(--text-14);
+}
+
+.timeline-add-idea:hover {
+  border-color: var(--color-text-faint);
+  color: var(--color-text);
+}
+
+/* ---- Playhead ------------------------------------------------------------------------- */
+
+.timeline-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-accent);
+  pointer-events: none;
+}
+
+.timeline-playhead-handle {
+  position: absolute;
+  bottom: 3px;
+  z-index: 1;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 2px;
+  background: var(--color-accent);
+  pointer-events: none;
+}
+
+/* ---- Details panel ----------------------------------------------------------------------- */
+
+.timeline-details {
+  display: flex;
+  flex: 0 0 292px;
+  flex-direction: column;
+  gap: 14px;
+  width: 292px;
+  min-height: 0;
+  padding: 18px 16px 16px;
+  overflow: auto;
+  border-left: 1px solid var(--color-border);
+  background: var(--color-panel);
+}
+
+.timeline[data-full] .timeline-details {
+  flex-basis: 300px;
+  width: 300px;
+}
+
+.details-kind {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-12);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.details-heading {
+  margin: 0;
+  color: var(--color-script-text);
+  font-family: var(--font-script);
+  font-size: 15px;
+  line-height: 1.35;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.details-heading[data-placeholder] {
+  color: var(--color-text-muted);
+}
+
+.details-summary {
+  margin: 0;
+  font-size: var(--text-14);
+  line-height: 1.45;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.details-summary[data-empty] {
+  color: var(--color-text-muted);
+}
+
+.details-pages {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.details-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-12);
+}
+
+.details-field input,
+.details-field textarea,
+.details-field select {
+  padding: 6px 9px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-page);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-14);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.details-field textarea {
+  min-height: 64px;
+  resize: vertical;
+  line-height: 1.4;
+}
+
+.details-note {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-comparing);
+  color: var(--color-text);
+  font-size: var(--text-13);
+  line-height: 1.45;
+}
+
+.details-empty {
+  margin: auto 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.details-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.details-buttons .button {
+  height: 34px;
+}
+
+.details-buttons .button-primary {
+  flex: 1;
+}
+
+/* ---- Storyline dialog ---------------------------------------------------------------------- */
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+}
+
+.swatches legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--color-text-secondary);
+}
+
+.swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  background: var(--sl);
+}
+
+/* The radio button covers its swatch, unseen: the swatch is what shows. */
+.swatch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+}
+
+.swatch:has(input:checked) {
+  box-shadow:
+    0 0 0 2px var(--color-panel),
+    0 0 0 4px var(--sl);
+}
+
+.swatch:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 4px;
+}
