@@ -49,6 +49,15 @@ export function pressedKey(event: KeyboardEvent): string {
   return event.key.toLowerCase();
 }
 
+/** Cmd/Ctrl+Z undoes; Cmd/Ctrl+Shift+Z and Cmd/Ctrl+Y redo. Null for any other key. */
+export function undoOrRedo(event: KeyboardEvent): 'undo' | 'redo' | null {
+  if (!(isMac ? event.metaKey : event.ctrlKey) || event.altKey) return null;
+  const key = pressedKey(event);
+  if (key === 'y') return 'redo';
+  if (key === 'z') return event.shiftKey ? 'redo' : 'undo';
+  return null;
+}
+
 /** Whether this keydown is the shortcut: Cmd/Ctrl, Shift as given, and no Alt. */
 export function isShortcut(event: KeyboardEvent, shortcut: Shortcut): boolean {
   const mod = isMac ? event.metaKey : event.ctrlKey;

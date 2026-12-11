@@ -20,7 +20,8 @@ import type { NewCard, SceneFields } from '../editor/scenes';
 import { newId, type Idea, type Storyline } from '../screenplay/model';
 import { CloseIcon, FocusIcon, PlusIcon } from '../shell/icons';
 import { Menu, type MenuItem } from '../shell/Menu';
-import { isMac, windowControls } from '../shell/platform';
+import { windowControls } from '../shell/platform';
+import { undoOrRedo } from '../shell/shortcuts';
 import { WindowControls } from '../shell/WindowControls';
 import {
   actX,
@@ -659,12 +660,11 @@ export function Timeline(props: TimelineProps) {
     const kind = el.dataset.kind;
     const it = byId.get(id);
     const key = event.key;
-    const mod = isMac ? event.metaKey : event.ctrlKey;
 
-    if (mod && !event.altKey && (event.code === 'KeyZ' || event.code === 'KeyY')) {
+    const step = undoOrRedo(event.nativeEvent);
+    if (step) {
       event.preventDefault();
-      if (event.code === 'KeyY' || event.shiftKey) editor.redo();
-      else editor.undo();
+      editor[step]();
       focusNav(id, false);
       return;
     }

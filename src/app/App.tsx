@@ -946,6 +946,8 @@ export function App({ launch }: { launch: Launch }) {
               active={navigator.active}
               onJump={(id) => scriptHandle.current?.jumpToScene(id)}
               onMove={(id, before) => scriptHandle.current?.moveScene(id, before)}
+              onUndo={() => scriptHandle.current?.undo()}
+              onRedo={() => scriptHandle.current?.redo()}
             />
           ),
         }

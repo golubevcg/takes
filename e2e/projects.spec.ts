@@ -356,6 +356,33 @@ test.describe('scene navigator', () => {
       .toEqual(['EXT. HARBOUR WALL - NIGHT', 'EXT. COAST ROAD - DAWN', 'INT. OFFICE - CONTINUOUS']);
   });
 
+  test('undo in the list takes a move back, and redo makes it again', async ({ page }) => {
+    const start = [
+      'EXT. HARBOUR WALL - NIGHT',
+      'INT. OFFICE - CONTINUOUS',
+      'EXT. COAST ROAD - DAWN',
+    ];
+    const moved = [
+      'INT. OFFICE - CONTINUOUS',
+      'EXT. COAST ROAD - DAWN',
+      'EXT. HARBOUR WALL - NIGHT',
+    ];
+    const first = (await scenes(page).nth(0).boundingBox())!;
+    const last = (await scenes(page).nth(2).boundingBox())!;
+    // A quick drag, let go at once: the scene lands where the pointer was.
+    await page.mouse.move(first.x + 40, first.y + first.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(last.x + 40, last.y + last.height - 2, { steps: 10 });
+    await page.mouse.up();
+    await expect.poll(() => headings(page)).toEqual(moved);
+    await expect(scenes(page).nth(2)).toBeFocused();
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect.poll(() => headings(page)).toEqual(start);
+    await expect(scenes(page).nth(0)).toBeFocused();
+    await page.keyboard.press('ControlOrMeta+Shift+z');
+    await expect.poll(() => headings(page)).toEqual(moved);
+  });
+
   test('moves a scene by dragging it', async ({ page }) => {
     const first = (await scenes(page).nth(0).boundingBox())!;
     const last = (await scenes(page).nth(2).boundingBox())!;

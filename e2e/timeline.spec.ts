@@ -133,6 +133,21 @@ test.describe('story timeline', () => {
         'EXT. COAST ROAD - DAWN',
       ]);
     await expect(block(page, 'Scene 2: Harbour wall')).toBeFocused();
+    // Undo from the macOS menu bar, which has the keys there (src/app/menu.ts), does the same.
+    await page.evaluate(() => {
+      window.dispatchEvent(new CustomEvent('takes-menu', { detail: 'undo' }));
+    });
+    await expect
+      .poll(() => outline(page))
+      .toEqual([
+        '# Act One',
+        'INT. OFFICE - DAY',
+        'EXT. HARBOUR WALL - NIGHT',
+        '= Maya lands in the rain.',
+        '# Act Two',
+        'EXT. COAST ROAD - DAWN',
+      ]);
+    await expect(block(page, 'Scene 2: Harbour wall')).toBeFocused();
   });
 
   test('storylines: rows, colours in the scene navigator, edit and delete', async ({ page }) => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isMac } from './platform';
-import { isShortcut, shortcuts, pressedKey } from './shortcuts';
+import { isShortcut, shortcuts, pressedKey, undoOrRedo } from './shortcuts';
 
 function key(init: Partial<KeyboardEvent>): KeyboardEvent {
   return {
@@ -40,6 +40,19 @@ describe('shortcuts', () => {
     expect(isShortcut(key({ key: 'h', code: 'KeyH', shiftKey: isMac, ...mod }), history)).toBe(
       true,
     );
+  });
+
+  it('knows undo and redo, by the letter', () => {
+    expect(undoOrRedo(key({ key: 'z', code: 'KeyZ', ...mod }))).toBe('undo');
+    expect(undoOrRedo(key({ key: 'Z', code: 'KeyZ', shiftKey: true, ...mod }))).toBe('redo');
+    expect(undoOrRedo(key({ key: 'y', code: 'KeyY', ...mod }))).toBe('redo');
+    // From the macOS menu bar there is no physical key.
+    expect(undoOrRedo(key({ key: 'z', ...mod }))).toBe('undo');
+    // QWERTZ: Z is where Y is elsewhere. Russian: the Z key types "я".
+    expect(undoOrRedo(key({ key: 'z', code: 'KeyY', ...mod }))).toBe('undo');
+    expect(undoOrRedo(key({ key: 'я', code: 'KeyZ', ...mod }))).toBe('undo');
+    expect(undoOrRedo(key({ key: 'z', code: 'KeyZ' }))).toBe(null);
+    expect(undoOrRedo(key({ key: 'z', code: 'KeyZ', altKey: true, ...mod }))).toBe(null);
   });
 
   it('labels each shortcut for the platform', () => {

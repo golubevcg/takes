@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { SceneEntry } from '../editor/scenes';
 import type { Storyline } from '../screenplay/model';
+import { undoOrRedo } from '../shell/shortcuts';
 
 export interface SceneListProps {
   scenes: readonly SceneEntry[];
@@ -11,6 +12,9 @@ export interface SceneListProps {
   onJump: (id: string) => void;
   /** Moves a scene before another, or to the end (null). */
   onMove: (id: string, before: string | null) => void;
+  /** Cmd/Ctrl+Z and its opposite, in the list: they take back a move. */
+  onUndo: () => void;
+  onRedo: () => void;
 }
 
 /** How far the pointer must travel before a press becomes a drag. */
@@ -28,7 +32,8 @@ interface Drag {
  * Dragging uses pointer events: the desktop webviews don't all pass HTML drag and
  * drop to the page.
  */
-export function SceneList({ scenes, storylines, active, onJump, onMove }: SceneListProps) {
+export function SceneList(props: SceneListProps) {
+  const { scenes, storylines, active, onJump, onMove } = props;
   const ref = useRef<HTMLOListElement>(null);
   const drag = useRef<Drag | null>(null);
   /** After a drag, the click that ends it is not a jump. */
@@ -55,6 +60,15 @@ export function SceneList({ scenes, storylines, active, onJump, onMove }: SceneL
   function focusScene(id: string) {
     setFocused(id);
     ref.current?.querySelector<HTMLElement>(`[data-scene="${CSS.escape(id)}"]`)?.focus();
+  }
+
+  /** Once the list has changed: the scene's row keeps focus, or the Tab stop if it has gone. */
+  function keepFocus(id: string) {
+    requestAnimationFrame(() => {
+      const rows = ref.current;
+      if (rows?.querySelector(`[data-scene="${CSS.escape(id)}"]`)) focusScene(id);
+      else rows?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
+    });
   }
 
   /** The scene the pointer is above the middle of, or null below the last one. */
@@ -90,13 +104,15 @@ export function SceneList({ scenes, storylines, active, onJump, onMove }: SceneL
     setDrop((d) => (d?.id === current.id && d.before === before ? d : { id: current.id, before }));
   }
 
-  function onPointerUp() {
+  function onPointerUp(event: PointerEvent<HTMLButtonElement>) {
     const current = drag.current;
     drag.current = null;
     if (!current?.moving) return;
     dragged.current = true;
     setDrop(null);
-    if (drop) onMove(drop.id, drop.before);
+    // From the pointer: in a quick drag, `drop` is still where it was a moment ago.
+    onMove(current.id, dropTarget(event.clientY));
+    keepFocus(current.id);
   }
 
   function onPointerCancel() {
@@ -106,14 +122,21 @@ export function SceneList({ scenes, storylines, active, onJump, onMove }: SceneL
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const scene = scenes[index]!;
+    const step = undoOrRedo(event.nativeEvent);
+    if (step) {
+      event.preventDefault();
+      if (step === 'undo') props.onUndo();
+      else props.onRedo();
+      keepFocus(scene.id);
+      return;
+    }
     if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
       event.preventDefault();
       if (event.key === 'ArrowUp' && index > 0) onMove(scene.id, scenes[index - 1]!.id);
       if (event.key === 'ArrowDown' && index < scenes.length - 1) {
         onMove(scene.id, scenes[index + 2]?.id ?? null);
       }
-      // The moved scene's row keeps focus.
-      requestAnimationFrame(() => focusScene(scene.id));
+      keepFocus(scene.id);
       return;
     }
     const target = {

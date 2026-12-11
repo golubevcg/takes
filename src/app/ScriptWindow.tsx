@@ -135,6 +135,9 @@ const WORDS_KEY = 'takes.words';
 export interface ScriptHandle extends DocumentHandle {
   jumpToScene(id: string): void;
   moveScene(id: string, before: string | null): void;
+  /** From outside the text (the scene navigator), in the script's one history. */
+  undo(): void;
+  redo(): void;
   /** Preferences changed the script's settings: saved with it, and shown at once. */
   setSettings(settings: ScriptSettings): void;
 }
@@ -282,6 +285,9 @@ export function ScriptWindow(props: ScriptWindowProps) {
       focusToolbar: () => focusToolbar.current?.(),
       jumpToScene: (id) => controller.current?.jumpToScene(id),
       moveScene: (id, before) => controller.current?.moveScene(id, before),
+      // A merge starts from the script as it is.
+      undo: () => void (latest.current.merge || controller.current?.undo()),
+      redo: () => void (latest.current.merge || controller.current?.redo()),
       setSettings: (settings) => {
         store.setSettings(settings);
         controller.current?.setSettings(settings);
