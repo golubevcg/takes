@@ -347,6 +347,8 @@ test.describe('scene navigator', () => {
     await expect(scenes(page).nth(1)).toBeFocused();
     await page.keyboard.press('Alt+ArrowUp');
     expect((await headings(page))[0]).toBe('EXT. COAST ROAD - DAWN');
+    // The row takes focus a frame after the move: not while the script has it.
+    await expect(scenes(page).nth(0)).toBeFocused();
     await script(page).focus();
     await page.keyboard.press('ControlOrMeta+z');
     await expect
